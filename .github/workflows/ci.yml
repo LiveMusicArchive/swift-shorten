@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Build
+        run: swift build
+
+      - name: Test
+        run: swift test
+
+  ios:
+    name: Build for iOS
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      # The package ships inside an iOS app, so check it cross-builds for iOS —
+      # `swift build` above only ever exercises the macOS slice.
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild build \
+            -scheme ShortenDecoder \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+  ffmpeg:
+    name: Matches ffmpeg
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg
+        run: brew install ffmpeg
+
+      # Decodes real Shorten files from archive.org with both this decoder and
+      # ffmpeg's and diffs the PCM. This is the check that would catch a porting
+      # error; the rest of the suite only proves internal consistency.
+      - name: Decode real .shn files and compare against ffmpeg
+        run: swift test --filter FFmpegComparisonTests
+        env:
+          SHORTEN_FFMPEG_TESTS: "1"
