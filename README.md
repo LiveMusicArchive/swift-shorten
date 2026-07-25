@@ -3,16 +3,14 @@
 A Swift package that decodes [Shorten](https://en.wikipedia.org/wiki/Shorten_(file_format))
 (`.shn`) audio to PCM WAV.
 
-Shorten is a lossless audio codec from the mid-90s. It's long obsolete, but a
-big slice of the live-taping world is still stored as `.shn` and was never
-re-derived to anything else — the Internet Archive's
-[Live Music Archive](https://archive.org/details/etree) especially. AVFoundation
-can't decode it and there was no maintained Swift decoder, so those recordings
-were effectively unplayable on Apple platforms.
+Shorten has deep roots in the live-taping community. Decades of concert
+recordings are preserved as `.shn` — the Internet Archive's
+[Live Music Archive](https://archive.org/details/etree) holds a huge catalog of
+them — and this package gives Swift native support for the format. Decode a
+track to WAV and play it anywhere.
 
-This package fixes that. It was built for the
-[Live Music Archive iOS app](https://livemusicarchive.app), where it makes a
-long tail of otherwise-hidden shows playable.
+It was built for the [Live Music Archive iOS app](https://livemusicarchive.app),
+where it brings thousands of classic shows to iPhone and iPad.
 
 ## Install
 
